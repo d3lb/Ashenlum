@@ -30,14 +30,26 @@ public class WitchAI : MonoBehaviour, IRespawnReset {
 
     [Header("Blink")]
     [SerializeField] private float panicRadius = 5f;
+
+    // Scaled, not just hidden: vanishTime is how long he takes to be pulled in, appearTime
+    // how long he takes to climb back out.
     [SerializeField] private float vanishTime = 0.2f;
     [SerializeField] private float appearTime = 0.4f;
+
+    // Visual only. Scaling the root would take the collider and the blink spots with it.
+    [SerializeField] private Transform visual;
+
+    [Header("Portal")]
+    [SerializeField] private GameObject portalPrefab;
+    [SerializeField] private float portalOpenTime = 0.18f;
+    [SerializeField] private float portalCloseTime = 0.14f;
+
+    // Dead air between the two portals, so the jump reads as travel rather than a cut.
+    [SerializeField] private float travelTime = 0.12f;
 
     // He must stand still this long after landing. This is the whole window you get to hit
     // him in - without it he blinks the moment you arrive and can never be caught.
     [SerializeField] private float blinkCooldown = 1.2f;
-
-    [SerializeField] private GameObject blinkEffect;
 
     [Header("Reward")]
     [SerializeField] private ActiveAbility drops;
@@ -48,9 +60,17 @@ public class WitchAI : MonoBehaviour, IRespawnReset {
     private float nextShotAt;
     private float canBlinkAt;
 
+    private GameObject portal;
+    private Vector3 visualScale;
+
     private void Awake() {
         if (health == null) health = GetComponent<EnemyHealth>();
         if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
+        if (visual == null && sprite != null) visual = sprite.transform;
+
+        // Remembered, because he is scaled to nothing and has to come back to his own size,
+        // not to one.
+        if (visual != null) visualScale = visual.localScale;
 
         if (health != null) health.OnDied += Drop;
     }
@@ -76,7 +96,10 @@ public class WitchAI : MonoBehaviour, IRespawnReset {
         canBlinkAt = 0f;
         spot = 0;
 
+        KillPortal();
+
         if (sprite != null) sprite.enabled = true;
+        if (visual != null) visual.localScale = visualScale;
         if (spots != null && spots.Length > 0) transform.position = spots[0].position;
     }
 
@@ -149,18 +172,25 @@ public class WitchAI : MonoBehaviour, IRespawnReset {
         busy = true;
 
         if (animator != null) animator.SetTrigger("Blink");
-        Poof();
+
+        yield return OpenPortal();
+        yield return ScaleVisual(1f, 0f, vanishTime);
 
         if (sprite != null) sprite.enabled = false;
-        yield return new WaitForSeconds(vanishTime);
+
+        yield return ClosePortal();
+
+        if (travelTime > 0f) yield return new WaitForSeconds(travelTime);
 
         spot = FurthestSpot();
         if (spots != null && spots.Length > 0) transform.position = spots[spot].position;
 
-        if (sprite != null) sprite.enabled = true;
-        Poof();
+        yield return OpenPortal();
 
-        yield return new WaitForSeconds(appearTime);
+        if (sprite != null) sprite.enabled = true;
+        yield return ScaleVisual(0f, 1f, appearTime);
+
+        yield return ClosePortal();
 
         // Ready now, not in shotInterval: arriving and immediately committing to an aim is
         // what gives you something to run at.
@@ -170,8 +200,61 @@ public class WitchAI : MonoBehaviour, IRespawnReset {
         busy = false;
     }
 
-    private void Poof() {
-        if (blinkEffect != null) Instantiate(blinkEffect, transform.position, Quaternion.identity);
+    // Parented, so it sits on him and dies with him rather than being left behind on a respawn.
+    private IEnumerator OpenPortal() {
+        KillPortal();
+
+        if (portalPrefab == null) yield break;
+
+        portal = Instantiate(portalPrefab, transform.position, Quaternion.identity, transform);
+        yield return Grow(portal.transform, 0f, 1f, portalOpenTime);
+    }
+
+    private IEnumerator ClosePortal() {
+        if (portal == null) yield break;
+
+        yield return Grow(portal.transform, 1f, 0f, portalCloseTime);
+        KillPortal();
+    }
+
+    private void KillPortal() {
+        if (portal != null) Destroy(portal);
+        portal = null;
+    }
+
+    // The prefab's own scale is the full size, so a portal authored at any size still works.
+    private IEnumerator Grow(Transform t, float from, float to, float time) {
+        if (t == null) yield break;
+
+        Vector3 full = portalPrefab.transform.localScale;
+
+        if (time <= 0f) {
+            t.localScale = full * to;
+            yield break;
+        }
+
+        for (float e = 0f; e < time; e += Time.deltaTime) {
+            t.localScale = full * Mathf.Lerp(from, to, e / time);
+            yield return null;
+        }
+
+        t.localScale = full * to;
+    }
+
+    private IEnumerator ScaleVisual(float from, float to, float time) {
+        if (visual == null) yield break;
+
+        if (time <= 0f) {
+            visual.localScale = visualScale * to;
+            yield break;
+        }
+
+        for (float e = 0f; e < time; e += Time.deltaTime) {
+            visual.localScale = visualScale * Mathf.Lerp(from, to, e / time);
+            yield return null;
+        }
+
+        visual.localScale = visualScale * to;
     }
 
     private int FurthestSpot() {

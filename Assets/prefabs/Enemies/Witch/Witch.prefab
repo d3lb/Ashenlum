@@ -279,8 +279,12 @@ MonoBehaviour:
   panicRadius: 7
   vanishTime: 0.2
   appearTime: 0.4
+  visual: {fileID: 0}
+  portalPrefab: {fileID: 1300673208432160379, guid: 32d939c3961d66d4cb179ca57973e375, type: 3}
+  portalOpenTime: 0.1
+  portalCloseTime: 0.1
+  travelTime: 0.1
   blinkCooldown: 1.5
-  blinkEffect: {fileID: 0}
   drops: {fileID: 11400000, guid: a68cf47db9bbb9848b134f41bf74b828, type: 2}
 --- !u!114 &4249152879050739643
 MonoBehaviour:

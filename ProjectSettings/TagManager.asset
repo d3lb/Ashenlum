@@ -41,7 +41,7 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
-  - name: Background
+  - name: VFX
     uniqueID: 332801758
     locked: 0
   - name: Environment
