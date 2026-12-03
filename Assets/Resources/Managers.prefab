@@ -487,6 +487,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CheatMenu
   toggleKey: 282
+  overviewKey: 283
+  slowMoKey: 285
+  uiScale: 1.6
+  slowMoScale: 0.25
   grantGoods:
   - {fileID: 11400000, guid: f1a0a4aafbc945949ad5905e5ec9afa0, type: 2}
   - {fileID: 11400000, guid: 4af91772b81c12645956489901003f37, type: 2}
