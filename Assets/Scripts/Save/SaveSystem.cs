@@ -114,8 +114,9 @@ public static class SaveSystem {
             string temp = path + ".tmp";
             File.WriteAllText(temp, json);
 
-            if (File.Exists(path)) File.Delete(path);
-            File.Move(temp, path);
+            // Replace swaps in one step; delete-then-move had a moment with no save on disk.
+            if (File.Exists(path)) File.Replace(temp, path, null);
+            else File.Move(temp, path);
         }
         catch (System.Exception e) {
             Debug.LogError($"[SaveSystem] Could not write {path}: {e.Message}");
