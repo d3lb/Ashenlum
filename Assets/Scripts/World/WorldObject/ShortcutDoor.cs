@@ -10,6 +10,7 @@ public class ShortcutDoor : Interactable {
     [SerializeField] private SpriteRenderer visual;
 
     [SerializeField] private Animator animator;
+    [SerializeField] private string openState = "GateClose";
 
     [Header("Side")]
     [SerializeField] private bool opensFromRight = true;
@@ -67,8 +68,11 @@ public class ShortcutDoor : Interactable {
 
         animator.SetBool("IsOpen", opened);
 
-        // Fast-forwards the state machine past the transition and the clip.
-        if (instant) animator.Update(10f);
+        // A big Update does not reliably resolve the transition, so the clip replayed.
+        if (instant && opened) {
+            animator.Play(openState, 0, 1f);
+            animator.Update(0f);
+        }
     }
 
     // Red is the split, green is the opening side.

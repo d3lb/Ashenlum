@@ -9,6 +9,8 @@ public class CheatMenu : MonoBehaviour
     [Header("Hotkeys")]
     [SerializeField] private KeyCode toggleKey = KeyCode.F1;
     [SerializeField] private KeyCode overviewKey = KeyCode.F2;
+    // Scroll notches in from the full fit, which sees past the background's edges.
+    [SerializeField] private int overviewZoomNotches = 8;
     [SerializeField] private KeyCode slowMoKey = KeyCode.F4;
 
     // Everything is drawn through one scale, so it stays readable on a projector.
@@ -37,7 +39,9 @@ public class CheatMenu : MonoBehaviour
     // SHOW STATE
     private bool showBounds;
     private bool overview;
-    private bool freezeInOverview = true;
+    private bool freezeInOverview;
+
+    public static bool OverviewActive { get; private set; }
     private bool frozenByMenu;
     private float slowMo = 1f;
     private float zoomMult = 1f;
@@ -191,13 +195,17 @@ public class CheatMenu : MonoBehaviour
             if (brain != null) brain.enabled = false;
             cameraManager.enabled = false;
             overview = true;
+            OverviewActive = true;
 
             if (freezeInOverview) TimeManager.Freeze(gameObject);
             FitBounds(SceneBounds());
+
+            for (int i = 0; i < overviewZoomNotches; i++) Zoom(1f);
         }
         else
         {
             overview = false;
+            OverviewActive = false;
             TimeManager.Release(gameObject);
 
             if (brain != null) brain.enabled = brainWasEnabled;
@@ -220,9 +228,19 @@ public class CheatMenu : MonoBehaviour
                 - (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S) ? 1f : 0f);
 
         pos += new Vector3(x, y, 0f) * dist * 0.8f * Time.unscaledDeltaTime;
-        pos += view.forward * Input.mouseScrollDelta.y * dist * 0.1f;
-
         view.position = pos;
+
+        Zoom(Input.mouseScrollDelta.y);
+    }
+
+    // One notch moves a tenth of the way to the player's plane.
+    private void Zoom(float notches)
+    {
+        Transform view = cam.transform;
+        float planeZ = player != null ? player.transform.position.z : 0f;
+        float dist = Mathf.Max(1f, Mathf.Abs(planeZ - view.position.z));
+
+        view.position += view.forward * notches * dist * 0.1f;
     }
 
     // Perspective camera: how far back to see a box, from the field of view and aspect.

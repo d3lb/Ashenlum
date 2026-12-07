@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 // Static Play, so a missing manager is silence and no caller needs a reference.
 public class SoundManager : MonoBehaviour {
@@ -38,6 +40,9 @@ public class SoundManager : MonoBehaviour {
 
     private readonly Dictionary<SoundId, float> nextAllowed = new();
 
+    // Persistent UI survives scene loads and would otherwise be hooked again.
+    private static readonly HashSet<Button> hooked = new();
+
     private void Awake() {
         if (Instance != null && Instance != this) {
             Destroy(gameObject);
@@ -56,10 +61,29 @@ public class SoundManager : MonoBehaviour {
         // Pulled, so load order with GameSettings cannot matter.
         GameSettings.Load();
         GameSettings.ApplyAudio();
+
+        SceneManager.sceneLoaded += HookScene;
     }
 
     private void OnDestroy() {
-        if (Instance == this) Instance = null;
+        if (Instance != this) return;
+
+        Instance = null;
+        SceneManager.sceneLoaded -= HookScene;
+    }
+
+    // ── ui clicks ────────────────────────────────────────────────────────────────
+
+    private void HookScene(Scene scene, LoadSceneMode mode) {
+        hooked.RemoveWhere(b => b == null);
+
+        foreach (Button b in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            Hook(b);
+    }
+
+    // Buttons instantiated after a scene load miss the sweep and hook themselves.
+    public static void Hook(Button button) {
+        if (hooked.Add(button)) button.onClick.AddListener(() => Play(SoundId.UIClick));
     }
 
     private AudioSource MakeSource(string name, AudioMixerGroup group) {

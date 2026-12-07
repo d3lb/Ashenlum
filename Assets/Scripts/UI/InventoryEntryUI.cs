@@ -18,6 +18,7 @@ public class InventoryEntryUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     private void Awake() {
         button.onClick.AddListener(() => onClick?.Invoke());
+        SoundManager.Hook(button);
     }
 
     public void Bind(Sprite sprite, string name, string description,

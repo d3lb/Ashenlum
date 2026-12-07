@@ -31,6 +31,10 @@ public class ShopSlotUI : MonoBehaviour {
         buyButton.onClick.AddListener(() => onBuy?.Invoke(entry, quantity));
         minusButton.onClick.AddListener(() => Step(-1));
         plusButton.onClick.AddListener(() => Step(1));
+
+        SoundManager.Hook(buyButton);
+        SoundManager.Hook(minusButton);
+        SoundManager.Hook(plusButton);
     }
 
     public void Bind(ShopEntry item, GameRunProfile profile, System.Action<ShopEntry, int> buyCallback) {

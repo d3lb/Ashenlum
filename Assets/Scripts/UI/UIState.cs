@@ -14,7 +14,7 @@ public static class UIState {
     public static bool CutsceneActive;
 
     public static bool Busy =>
-        PanelOpen || CutsceneActive || CheckPoint.Resting || Transitioning;
+        PanelOpen || CutsceneActive || CheckPoint.Resting || Transitioning || CheatMenu.OverviewActive;
 
     private static bool Transitioning =>
         GameManager.Instance != null &&

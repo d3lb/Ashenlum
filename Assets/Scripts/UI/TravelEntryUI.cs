@@ -10,7 +10,10 @@ public class TravelEntryUI : MonoBehaviour {
     private System.Action onClick;
 
     private void Awake() {
-        if (button != null) button.onClick.AddListener(() => onClick?.Invoke());
+        if (button != null) {
+            button.onClick.AddListener(() => onClick?.Invoke());
+            SoundManager.Hook(button);
+        }
     }
 
     public void Bind(string text, bool isHere, System.Action click) {
