@@ -18,7 +18,13 @@ public class PlayerState : MonoBehaviour {
         Dead
     }
 
-    public PlayerStateType CurrentState { get; set; }
+    private PlayerStateType currentState;
+
+    // Dead is final: movement writes a state every frame and would undo it. Respawn reloads the scene.
+    public PlayerStateType CurrentState {
+        get => currentState;
+        set { if (currentState != PlayerStateType.Dead) currentState = value; }
+    }
 
     public bool IsDashing { get; set; }
     public bool IsSliding { get; set; }

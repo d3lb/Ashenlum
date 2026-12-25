@@ -3,7 +3,7 @@ using Cinemachine;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Debug and presentation menu.
+// Debug and presentation menu, editor only.
 //   F1 menu    F2 scene overview (Q/E switch scenes)    F4 slow motion
 public class CheatMenu : MonoBehaviour
 {
@@ -91,6 +91,7 @@ public class CheatMenu : MonoBehaviour
     private void Awake()
     {
         baseFixedDelta = Time.fixedDeltaTime;
+        if (!Application.isEditor) enabled = false;
     }
 
     private void OnEnable()

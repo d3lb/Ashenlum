@@ -22,11 +22,17 @@ public class PlayerInput : MonoBehaviour {
     public bool LookUpHeld { get; private set; }
     public bool LookDownHeld { get; private set; }
 
+    private PlayerState state;
+
+    private void Awake() {
+        state = GetComponent<PlayerState>();
+    }
+
     private void Update() {
         // One gate, shared with Interactable and PauseManager. Keeping a private list
         // here is how the rest menu, the rest wave and the credits all ended up able
         // to flip the player and buffer a jump while he was meant to be frozen.
-        if (UIState.Busy) {
+        if (UIState.Busy || state.CurrentState == PlayerState.PlayerStateType.Dead) {
             Movement = Vector2.zero;
 
             JumpPressed = false;
